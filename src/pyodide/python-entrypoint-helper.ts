@@ -22,6 +22,41 @@ import {
   reportError,
 } from 'pyodide-internal:util';
 
+type PyFuture<T> = Promise<T> & { copy(): PyFuture<T>; destroy(): void };
+
+const waitUntilPatched = new WeakSet();
+
+function patchWaitUntil(ctx: {
+  waitUntil: (p: Promise<void> | PyFuture<void>) => void;
+}): void {
+  let tag;
+  try {
+    tag = Object.prototype.toString.call(ctx);
+  } catch (_e) {}
+  if (tag !== '[object ExecutionContext]') {
+    return;
+  }
+  if (waitUntilPatched.has(ctx)) {
+    return;
+  }
+  const origWaitUntil: (p: Promise<void>) => void = ctx.waitUntil.bind(ctx);
+  function waitUntil(p: Promise<void> | PyFuture<void>): void {
+    origWaitUntil(
+      (async function (): Promise<void> {
+        if ('copy' in p) {
+          p = p.copy();
+        }
+        await p;
+        if ('destroy' in p) {
+          p.destroy();
+        }
+      })()
+    );
+  }
+  ctx.waitUntil = waitUntil;
+  waitUntilPatched.add(ctx);
+}
+
 export type PyodideEntrypointHelper = {
   doAnImport: (mod: string) => Promise<any>;
   cloudflareWorkersModule: any;
@@ -199,6 +234,9 @@ function doPyCallHelper(
   pyfunc: PyCallable,
   args: any[]
 ): any {
+  for (const arg of args) {
+    patchWaitUntil(arg);
+  }
   if (pyfunc.callWithOptions) {
     return pyfunc.callWithOptions({ relaxed, promising: true }, ...args);
   }
