@@ -60,10 +60,10 @@ export const test = {
       dedent(`
         {"type":"onset","executionModel":"stateless","scriptTags":[],"info":{"type":"custom"}}
         {"type":"spanOpen","name":"fetch","parentSpanId":"0"}
-        {"type":"attributes","info":[{"name":"network.protocol.name","value":"http"},{"name":"network.protocol.version","value":"HTTP/1.1"},{"name":"url.full","value":"http://placeholder/body-length"},{"name":"url.scheme","value":"http"},{"name":"server.address","value":"placeholder"},{"name":"url.path","value":"/body-length"},{"name":"url.query","value":""}]}
+        {"type":"attributes","info":[{"name":"network.protocol.name","value":"http"},{"name":"network.protocol.version","value":"HTTP/1.1"},{"name":"http.request.method","value":"POST"},{"name":"url.full","value":"http://placeholder/body-length"},{"name":"url.scheme","value":"http"},{"name":"server.address","value":"placeholder"},{"name":"url.path","value":"/body-length"},{"name":"url.query","value":""},{"name":"http.request.body.size","value":3},{"name":"http.response.status_code","value":200},{"name":"http.response.body.size","value":22}]}
         {"type":"spanClose","outcome":"ok"}
         {"type":"spanOpen","name":"fetch","parentSpanId":"0"}
-        {"type":"attributes","info":[{"name":"network.protocol.name","value":"http"},{"name":"network.protocol.version","value":"HTTP/1.1"},{"name":"url.full","value":"http://placeholder/body-length"},{"name":"url.scheme","value":"http"},{"name":"server.address","value":"placeholder"},{"name":"url.path","value":"/body-length"},{"name":"url.query","value":""}]}
+        {"type":"attributes","info":[{"name":"network.protocol.name","value":"http"},{"name":"network.protocol.version","value":"HTTP/1.1"},{"name":"http.request.method","value":"POST"},{"name":"url.full","value":"http://placeholder/body-length"},{"name":"url.scheme","value":"http"},{"name":"server.address","value":"placeholder"},{"name":"url.path","value":"/body-length"},{"name":"url.query","value":""},{"name":"http.response.status_code","value":200},{"name":"http.response.body.size","value":31}]}
         {"type":"spanClose","outcome":"ok"}
         {"type":"spanOpen","name":"scheduled","parentSpanId":"0"}
         {"type":"spanClose","outcome":"ok"}

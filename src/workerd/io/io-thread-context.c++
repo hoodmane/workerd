@@ -17,7 +17,6 @@ ThreadContext::HeaderIdBundle::HeaderIdBundle(kj::HttpHeaderTable::Builder& buil
       secWebSocketProtocol(builder.add("Sec-WebSocket-Protocol")),
       userAgent(builder.add("User-Agent")),
       contentType(builder.add("Content-Type")),
-      contentLength(builder.add("Content-Length")),
       accept(builder.add("Accept")) {}
 
 ThreadContext::ThreadContext(kj::Timer& timer,

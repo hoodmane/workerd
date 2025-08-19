@@ -1899,6 +1899,7 @@ jsg::Promise<jsg::Ref<Response>> fetchImplNoOutputLock(jsg::Lock& js,
 
   traceContext.userSpan.setTag("network.protocol.name"_kjc, kj::str("http"));
   traceContext.userSpan.setTag("network.protocol.version"_kjc, kj::str("HTTP/1.1"));
+  traceContext.userSpan.setTag("http.request.method"_kjc, kj::str(jsRequest->getMethodEnum()));
 
   kj::HttpHeaders headers(ioContext.getHeaderTable());
   jsRequest->shallowCopyHeadersTo(headers);
@@ -1937,10 +1938,7 @@ jsg::Promise<jsg::Ref<Response>> fetchImplNoOutputLock(jsg::Lock& js,
     traceContext.userSpan.setTag("http.accepts"_kjc, kj::str(accept));
   }
 
-  KJ_IF_SOME(contentLength, headers.get(headerIds.contentLength)) {
-    // TODO: ensure that this is a valid positive integer
-    traceContext.userSpan.setTag("http.request.body.size"_kjc, kj::str(contentLength));
-  }
+
    kj::Url& clientUrl = urlList.front();
 
   // TODO: This might not actually be the URL that the client requested, since the `toString`
@@ -1965,7 +1963,6 @@ jsg::Promise<jsg::Ref<Response>> fetchImplNoOutputLock(jsg::Lock& js,
     first = false;
   }
   traceContext.userSpan.setTag("url.query"_kjc, kj::str(query));
-
 
   kj::String url =
       uriEncodeControlChars(urlList.back().toString(kj::Url::HTTP_PROXY_REQUEST).asBytes());
@@ -2008,12 +2005,16 @@ jsg::Promise<jsg::Ref<Response>> fetchImplNoOutputLock(jsg::Lock& js,
       KJ_UNREACHABLE;
     });
   } else {
+
     kj::Maybe<kj::HttpClient::Request> nativeRequest;
     KJ_IF_SOME(jsBody, jsRequest->getBody()) {
       // Note that for requests, we do not automatically handle Content-Encoding, because the fetch()
       // standard does not say that we should. Hence, we always use StreamEncoding::IDENTITY.
       // https://github.com/whatwg/fetch/issues/589
       auto maybeLength = jsBody->tryGetLength(StreamEncoding::IDENTITY);
+      KJ_IF_SOME(length, maybeLength) {
+        traceContext.userSpan.setTag("http.request.body.size"_kjc, double(length));
+      }
 
       if (maybeLength.orDefault(1) == 0 &&
           headers.get(kj::HttpHeaderId::CONTENT_LENGTH) == kj::none &&
@@ -2070,9 +2071,13 @@ jsg::Promise<jsg::Ref<Response>> fetchImplNoOutputLock(jsg::Lock& js,
       return kj::mv(exception);
     }),
         [fetcher = kj::mv(fetcher), jsRequest = kj::mv(jsRequest), urlList = kj::mv(urlList),
-            client = kj::mv(client)](jsg::Lock& js,
+            client = kj::mv(client), traceContext = kj::mv(traceContext)](jsg::Lock& js,
             kj::HttpClient::Response&& response) mutable -> jsg::Promise<jsg::Ref<Response>> {
       response.body = response.body.attach(kj::mv(client));
+      traceContext.userSpan.setTag("http.response.status_code"_kjc, double(response.statusCode));
+      KJ_IF_SOME(length, response.body->tryGetLength()) {
+        traceContext.userSpan.setTag("http.response.body.size"_kjc, double(length));
+      }
       return handleHttpResponse(
           js, kj::mv(fetcher), kj::mv(jsRequest), kj::mv(urlList), kj::mv(response));
     });
