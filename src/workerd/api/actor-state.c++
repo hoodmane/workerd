@@ -45,10 +45,9 @@ jsg::JsValue deserializeMaybeV8Value(
 }
 
 template <typename T, typename Options, typename Func>
-auto transformCacheResult(jsg::Lock& js,
-    kj::OneOf<T, kj::Promise<T>> input,
-    const Options& options,
-    Func&& func) -> jsg::Promise<decltype(func(js, kj::instance<T>()))> {
+auto transformCacheResult(
+    jsg::Lock& js, kj::OneOf<T, kj::Promise<T>> input, const Options& options, Func&& func)
+    -> jsg::Promise<decltype(func(js, kj::instance<T>()))> {
   KJ_SWITCH_ONEOF(input) {
     KJ_CASE_ONEOF(value, T) {
       return js.resolvedPromise(func(js, kj::mv(value)));
@@ -72,10 +71,9 @@ auto transformCacheResult(jsg::Lock& js,
 }
 
 template <typename T, typename Options, typename Func>
-auto transformCacheResultWithCacheStatus(jsg::Lock& js,
-    kj::OneOf<T, kj::Promise<T>> input,
-    const Options& options,
-    Func&& func) -> jsg::Promise<decltype(func(js, kj::instance<T>(), kj::instance<bool>()))> {
+auto transformCacheResultWithCacheStatus(
+    jsg::Lock& js, kj::OneOf<T, kj::Promise<T>> input, const Options& options, Func&& func)
+    -> jsg::Promise<decltype(func(js, kj::instance<T>(), kj::instance<bool>()))> {
   KJ_SWITCH_ONEOF(input) {
     KJ_CASE_ONEOF(value, T) {
       return js.resolvedPromise(func(js, kj::mv(value), true));
@@ -292,7 +290,7 @@ jsg::Promise<kj::Maybe<double>> DurableObjectStorageOperations::getAlarm(
   // Even if we do not have an alarm handler, we might once have had one. It's fine to return
   // whatever a previous alarm setting or a falsy result.
   auto options = configureOptions(maybeOptions
-                                      .map([](auto& o) {
+          .map([](auto& o) {
     return GetOptions{.allowConcurrency = o.allowConcurrency, .noCache = false};
   }).orDefault(GetOptions{}));
   auto result = getCache(OP_GET_ALARM).getAlarm(options);
@@ -458,7 +456,7 @@ jsg::Promise<void> DurableObjectStorageOperations::setAlarm(
   context.getActorOrThrow().assertCanSetAlarm();
 
   auto options = configureOptions(maybeOptions
-                                      .map([](auto& o) {
+          .map([](auto& o) {
     return PutOptions{.allowConcurrency = o.allowConcurrency,
       .allowUnconfirmed = o.allowUnconfirmed,
       .noCache = false};
@@ -516,7 +514,7 @@ jsg::Promise<void> DurableObjectStorageOperations::deleteAlarm(
   // Even if we do not have an alarm handler, we might once have had one. It's fine to remove that
   // alarm or noop on the absence of one.
   auto options = configureOptions(maybeOptions
-                                      .map([](auto& o) {
+          .map([](auto& o) {
     return PutOptions{.allowConcurrency = o.allowConcurrency,
       .allowUnconfirmed = o.allowUnconfirmed,
       .noCache = false};

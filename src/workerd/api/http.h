@@ -513,6 +513,11 @@ public:
       kj::Maybe<kj::String> cfStr,
       kj::ConstString operationName);
 
+  // Returns an `WorkerInterface` that is only valid for the lifetime of the current
+  // `IoContext`.
+  kj::Own<WorkerInterface> getClient(
+      IoContext& ioContext, kj::Maybe<kj::String> cfStr, TraceContext& traceContext);
+
   // Get a SubrequestChannel representing this Fetcher.
   kj::Own<IoChannelFactory::SubrequestChannel> getSubrequestChannel(IoContext& ioContext);
 
