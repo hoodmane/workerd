@@ -38,7 +38,7 @@ function dedent(input) {
 
   // Remove minimum indentation from each line
   return lines
-    .map(line => line.slice(minIndent))
+    .map((line) => line.slice(minIndent))
     .join('\n')
     .trim();
 }
@@ -71,108 +71,90 @@ export const test = {
         {"type":"spanClose","outcome":"ok"}
         {"type":"spanOpen","name":"worker","parentSpanId":"0"}
         {"type":"spanClose","outcome":"ok"}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
       dedent(`
         {"type":"onset","executionModel":"stateless","scriptTags":[],"info":{"type":"fetch","method":"POST","url":"http://placeholder/body-length","headers":[]}}
         {"type":"return","info":{"type":"fetch","statusCode":200}}
         {"type":"spanOpen","name":"worker","parentSpanId":"0"}
         {"type":"spanClose","outcome":"ok"}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
       dedent(`
         {"type":"onset","executionModel":"stateless","scriptTags":[],"info":{"type":"fetch","method":"POST","url":"http://placeholder/body-length","headers":[]}}
         {"type":"return","info":{"type":"fetch","statusCode":200}}
         {"type":"spanOpen","name":"worker","parentSpanId":"0"}
         {"type":"spanClose","outcome":"ok"}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
       dedent(`
         {"type":"onset","executionModel":"stateless","scriptTags":[],"info":{"type":"scheduled","scheduledTime":"1970-01-01T00:00:00.000Z","cron":""}}
         {"type":"spanOpen","name":"worker","parentSpanId":"0"}
         {"type":"spanClose","outcome":"ok"}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
       dedent(`
         {"type":"onset","executionModel":"stateless","scriptTags":[],"info":{"type":"scheduled","scheduledTime":"1970-01-01T00:00:00.000Z","cron":"* * * * 30"}}
         {"type":"spanOpen","name":"worker","parentSpanId":"0"}
         {"type":"spanClose","outcome":"ok"}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
       dedent(`
         {"type":"onset","executionModel":"stateless","scriptTags":[],"info":{"type":"custom"}}
         {"type":"spanOpen","name":"worker","parentSpanId":"0"}
         {"type":"spanClose","outcome":"ok"}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
       dedent(`
         {"type":"onset","executionModel":"stateless","scriptTags":[],"info":{"type":"fetch","method":"GET","url":"http://placeholder/not-found","headers":[]}}
         {"type":"return","info":{"type":"fetch","statusCode":404}}
         {"type":"spanOpen","name":"worker","parentSpanId":"0"}
         {"type":"spanClose","outcome":"ok"}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
       dedent(`
         {"type":"onset","executionModel":"stateless","scriptTags":[],"info":{"type":"fetch","method":"GET","url":"http://placeholder/web-socket","headers":[{"name":"upgrade","value":"websocket"}]}}
         {"type":"exception","name":"Error","message":"The Workers runtime canceled this request because it detected that your Worker\'s code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/"}
         {"type":"spanOpen","name":"worker","parentSpanId":"0"}
         {"type":"spanClose","outcome":"ok"}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
       // Test that when the onset event would be larger than MAX_TRACE_BYTES, we still send the event but with variable size fields counted to the size being empty.
       dedent(`
         {"type":"onset","executionModel":"stateless","scriptTags":[],"info":{"type":"fetch","method":"GET","url":"","headers":[]}}
         {"type":"return","info":{"type":"fetch","statusCode":404}}
         {"type":"spanOpen","name":"worker","parentSpanId":"0"}
         {"type":"spanClose","outcome":"ok"}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
 
       // queue-test.js: queue events
       dedent(`
         {"type":"onset","executionModel":"stateless","scriptTags":[],"info":{"type":"custom"}}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
       dedent(`
         {"type":"onset","executionModel":"stateless","scriptTags":[],"info":{"type":"fetch","method":"POST","url":"https://fake-host/message","headers":[{"name":"content-type","value":"application/octet-stream"},{"name":"x-msg-delay-secs","value":"2"},{"name":"x-msg-fmt","value":"text"}]}}
         {"type":"return","info":{"type":"fetch","statusCode":200}}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
       dedent(`
         {"type":"onset","executionModel":"stateless","scriptTags":[],"info":{"type":"fetch","method":"POST","url":"https://fake-host/message","headers":[{"name":"content-type","value":"application/octet-stream"},{"name":"x-msg-fmt","value":"bytes"}]}}
         {"type":"return","info":{"type":"fetch","statusCode":200}}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
       dedent(`
         {"type":"onset","executionModel":"stateless","scriptTags":[],"info":{"type":"fetch","method":"POST","url":"https://fake-host/message","headers":[{"name":"content-type","value":"application/octet-stream"},{"name":"x-msg-fmt","value":"json"}]}}
         {"type":"return","info":{"type":"fetch","statusCode":200}}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
       dedent(`
         {"type":"onset","executionModel":"stateless","scriptTags":[],"info":{"type":"fetch","method":"POST","url":"https://fake-host/message","headers":[{"name":"content-type","value":"application/octet-stream"},{"name":"x-msg-fmt","value":"v8"}]}}
         {"type":"return","info":{"type":"fetch","statusCode":200}}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
       dedent(`
         {"type":"onset","executionModel":"stateless","scriptTags":[],"info":{"type":"fetch","method":"POST","url":"https://fake-host/batch","headers":[{"name":"cf-queue-batch-bytes","value":"31"},{"name":"cf-queue-batch-count","value":"4"},{"name":"cf-queue-largest-msg","value":"13"},{"name":"content-type","value":"application/json"},{"name":"x-msg-delay-secs","value":"2"}]}}
         {"type":"return","info":{"type":"fetch","statusCode":200}}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
       dedent(`
         {"type":"onset","executionModel":"stateless","scriptTags":[],"info":{"type":"queue","queueName":"test-queue","batchSize":5}}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
 
       // actor-alarms-test.js: alarm events
       dedent(`
         {"type":"onset","executionModel":"durableObject","scriptTags":[],"info":{"type":"fetch","method":"GET","url":"http://foo/test","headers":[]}}
         {"type":"return","info":{"type":"fetch","statusCode":200}}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
       dedent(`
         {"type":"onset","executionModel":"durableObject","scriptTags":[],"info":{"type":"alarm","scheduledTime":"1970-01-01T00:00:00.000Z"}}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
 
       // legacy tail worker, triggered via alarm test. It would appear that these being recorded
       // after the onsets above is not guaranteed, but since the streaming tail worker is invoked
@@ -180,30 +162,24 @@ export const test = {
       // this should be fine in practice.
       dedent(`
         {"type":"onset","executionModel":"stateless","scriptTags":[],"info":{"type":"trace","traces":[""]}}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
       dedent(`
         {"type":"onset","executionModel":"stateless","scriptTags":[],"info":{"type":"trace","traces":[""]}}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
 
       // tests/websocket-hibernation.js: hibernatableWebSocket events
       dedent(`
         {"type":"onset","executionModel":"durableObject","scriptTags":[],"info":{"type":"fetch","method":"GET","url":"http://example.com/","headers":[{"name":"upgrade","value":"websocket"}]}}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
       dedent(`
         {"type":"onset","executionModel":"durableObject","scriptTags":[],"info":{"type":"fetch","method":"GET","url":"http://example.com/hibernation","headers":[{"name":"upgrade","value":"websocket"}]}}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
       dedent(`
         {"type":"onset","executionModel":"durableObject","scriptTags":[],"info":{"type":"hibernatableWebSocket","info":{"type":"message"}}}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
       dedent(`
         {"type":"onset","executionModel":"durableObject","scriptTags":[],"info":{"type":"hibernatableWebSocket","info":{"type":"close","code":1000,"wasClean":true}}}
-        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`
-      ),
+        {"type":"outcome","outcome":"ok","cpuTime":0,"wallTime":0}`),
     ];
 
     assert.strictEqual(response.length, expected.length);
