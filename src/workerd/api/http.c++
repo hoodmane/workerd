@@ -1880,8 +1880,9 @@ jsg::Promise<jsg::Ref<Response>> fetchImplNoOutputLock(jsg::Lock& js,
   KJ_ASSERT(!urlList.empty());
 
   auto& ioContext = IoContext::current();
+  auto traceSpan = ioContext.makeTraceSpan("fetch"_kjc);
   auto userSpan = ioContext.makeUserTraceSpan("fetch"_kjc);
-  TraceContext traceContext(kj::mv(userSpan));
+  TraceContext traceContext(kj::mv(traceSpan), kj::mv(userSpan));
 
   auto signal = jsRequest->getSignal();
   KJ_IF_SOME(s, signal) {
