@@ -15,12 +15,15 @@
 #include <workerd/jsg/web-idl.h>
 #include <workerd/jsg/wrappable.h>
 
+#include <kj-rs/kj-rs.h>
 #include <v8-container.h>
 #include <v8-date.h>
 
 #include <kj/debug.h>
 #include <kj/one-of.h>
 #include <kj/time.h>
+
+using namespace kj_rs;
 
 namespace workerd::jsg {
 
@@ -453,10 +456,12 @@ class StringWrapper {
   // between DOMString (~ WTF-8; could contain invalid code points) and USVString (invalid code
   // points are always replaced with U+FFFD). Code should make an explict choice between the two.
 
-  static constexpr const char* getName(kj::ArrayPtr<const char>*) {
-    return "string";
-  }
-  static constexpr const char* getName(kj::Array<const char>*) {
+  template <typename T>
+  static constexpr const char* getName(T*)
+    requires(kj::isSameType<T, kj::ArrayPtr<const char>>() ||
+        kj::isSameType<T, kj::Array<const char>>() || kj::isSameType<T, ::rust::String>() ||
+        kj::isSameType<T, ::rust::Str>())
+  {
     return "string";
   }
 
@@ -472,6 +477,25 @@ class StringWrapper {
     return "DOMString";
   }
 
+  // Rust string types
+  template <typename T>
+  v8::Local<v8::String> wrap(
+      Lock& js, v8::Local<v8::Context> context, kj::Maybe<v8::Local<v8::Object>> creator, T value)
+    requires(kj::isSameType<T, ::rust::String>() || kj::isSameType<T, ::rust::Str>())
+  {
+    return v8Str(js.v8Isolate, from<Rust>(value));
+  }
+
+  // String and array wrapper types that use asPtr()
+  template <typename T>
+  v8::Local<v8::String> wrap(
+      Lock& js, v8::Local<v8::Context> context, kj::Maybe<v8::Local<v8::Object>> creator, T value)
+    requires(kj::isSameType<T, const ByteString&>() || kj::isSameType<T, const USVString&>() ||
+        kj::isSameType<T, const DOMString&>() || kj::isSameType<T, kj::Array<const char>>())
+  {
+    return v8Str(js.v8Isolate, value.asPtr());
+  }
+
   v8::Local<v8::String> wrap(Lock& js,
       v8::Local<v8::Context> context,
       kj::Maybe<v8::Local<v8::Object>> creator,
@@ -479,38 +503,9 @@ class StringWrapper {
     return v8Str(js.v8Isolate, value);
   }
 
-  v8::Local<v8::String> wrap(Lock& js,
-      v8::Local<v8::Context> context,
-      kj::Maybe<v8::Local<v8::Object>> creator,
-      kj::Array<const char> value) {
-    return wrap(js, context, creator, value.asPtr());
-  }
-
   v8::Local<v8::String> wrap(
       v8::Isolate* isolate, kj::Maybe<v8::Local<v8::Object>> creator, kj::StringPtr value) {
     return v8Str(isolate, value);
-  }
-
-  v8::Local<v8::String> wrap(Lock& js,
-      v8::Local<v8::Context> context,
-      kj::Maybe<v8::Local<v8::Object>> creator,
-      const ByteString& value) {
-    // TODO(cleanup): Move to a HeaderStringWrapper in the api directory.
-    return wrap(js, context, creator, value.asPtr());
-  }
-
-  v8::Local<v8::String> wrap(Lock& js,
-      v8::Local<v8::Context> context,
-      kj::Maybe<v8::Local<v8::Object>> creator,
-      const USVString& value) {
-    return wrap(js, context, creator, value.asPtr());
-  }
-
-  v8::Local<v8::String> wrap(Lock& js,
-      v8::Local<v8::Context> context,
-      kj::Maybe<v8::Local<v8::Object>> creator,
-      const DOMString& value) {
-    return wrap(js, context, creator, value.asPtr());
   }
 
   kj::Maybe<kj::String> tryUnwrap(Lock& js,
@@ -552,6 +547,18 @@ class StringWrapper {
       kj::Maybe<v8::Local<v8::Object>> parentObject) {
     JsString str(check(handle->ToString(context)));
     return str.toDOMString(js);
+  }
+
+  kj::Maybe<::rust::String> tryUnwrap(Lock& js,
+      v8::Local<v8::Context> context,
+      v8::Local<v8::Value> handle,
+      ::rust::String*,
+      kj::Maybe<v8::Local<v8::Object>> parentObject) {
+    JsString str(check(handle->ToString(context)));
+    // TODO(soon): Get rid of .toString(js) for better performance
+    auto kj_str = str.toString(js);
+    ::rust::String out = kj_str.as<RustUncheckedUtf8>();
+    return out;
   }
 };
 
