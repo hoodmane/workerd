@@ -1880,9 +1880,8 @@ jsg::Promise<jsg::Ref<Response>> fetchImplNoOutputLock(jsg::Lock& js,
   KJ_ASSERT(!urlList.empty());
 
   auto& ioContext = IoContext::current();
-  auto traceSpan = ioContext.makeTraceSpan("fetch"_kjc);
   auto userSpan = ioContext.makeUserTraceSpan("fetch"_kjc);
-  TraceContext traceContext(kj::mv(traceSpan), kj::mv(userSpan));
+  TraceContext traceContext(kj::mv(userSpan));
 
   auto signal = jsRequest->getSignal();
   KJ_IF_SOME(s, signal) {
@@ -1931,11 +1930,11 @@ jsg::Promise<jsg::Ref<Response>> fetchImplNoOutputLock(jsg::Lock& js,
   }
 
   KJ_IF_SOME(contentType, headers.get(headerIds.contentType)) {
-    traceContext.userSpan.setTag("http.mime_type"_kjc, kj::str(contentType));
+    traceContext.userSpan.setTag("http.request.header.content-type"_kjc, kj::str(contentType));
   }
 
   KJ_IF_SOME(accept, headers.get(headerIds.accept)) {
-    traceContext.userSpan.setTag("http.accepts"_kjc, kj::str(accept));
+    traceContext.userSpan.setTag("http.request.header.accept-encoding"_kjc, kj::str(accept));
   }
 
 
