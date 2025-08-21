@@ -715,6 +715,7 @@ kj::Maybe<jsg::JsValue> WebSocket::deserializeAttachment(jsg::Lock& js) {
         jsg::Deserializer::Options{
           .version = 15,
           .readHeader = true,
+          .preserveStackInErrors = true,  // For backwards compatibility.
         });
 
     return deserializer.readValue(js);

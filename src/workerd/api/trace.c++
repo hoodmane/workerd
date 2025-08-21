@@ -483,7 +483,10 @@ kj::StringPtr TraceDiagnosticChannelEvent::getChannel() {
 
 jsg::JsValue TraceDiagnosticChannelEvent::getMessage(jsg::Lock& js) {
   if (message.size() == 0) return js.undefined();
-  jsg::Deserializer des(js, message.asPtr());
+  jsg::Deserializer des(js, message.asPtr(), kj::none, kj::none,
+      jsg::Deserializer::Options{
+        .preserveStackInErrors = true,  // For backwards compatibility.
+      });
   return des.readValue(js);
 }
 

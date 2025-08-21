@@ -117,13 +117,6 @@ class Serializer final: v8::ValueSerializer::Delegate {
     //   itself, but it may not be worth it to support for only that use case.
     bool treatClassInstancesAsPlainObjects = true;
 
-    bool treatErrorsAsHostObjects = false;
-
-    // When the treatErrorsAsHostObjects option is set, the preserveStackInErrors option
-    // controls whether the stack property in the error object is preserved in the
-    // serialization. If false, the stack property is not serialized.
-    bool preserveStackInErrors = true;
-
     // ExternalHandler, if any. Typically this would be allocated on the stack just before the
     // Serializer.
     kj::Maybe<ExternalHandler&> externalHandler;
@@ -211,7 +204,6 @@ class Serializer final: v8::ValueSerializer::Delegate {
   bool released = false;
   bool treatClassInstancesAsPlainObjects;
   bool treatErrorsAsHostObjects = false;
-  bool preserveStackInErrors = true;
 
   // Initialized to point at the prototype of `Object` if and only if
   // `treatClassInstancesAsPlainObjects` is false (in which case we will need to check against this

@@ -810,12 +810,7 @@ void AbortSignal::triggerAbort(
   // 1. Dispatch to RPC clients
   if (!rpcClients.empty()) {
     IoContext& ioContext = IoContext::current();
-    bool treatErrorsAsHostObjects = workerd::util::Autogate::isEnabled(
-        workerd::util::AutogateKey::ENHANCED_TUNNELED_EXCEPTION_SERIALIZATION);
-    jsg::Serializer ser(js,
-        jsg::Serializer::Options{
-          .treatErrorsAsHostObjects = treatErrorsAsHostObjects,
-        });
+    jsg::Serializer ser(js);
     KJ_IF_SOME(r, reason) {
       ser.write(js, r.getHandle(js));
     }
@@ -951,6 +946,9 @@ kj::Maybe<jsg::JsValue> AbortSignal::deserializePendingReason(jsg::Lock& js) {
 
     KJ_SWITCH_ONEOF(pr->getWrapped()) {
       KJ_CASE_ONEOF(v8Serialized, kj::Array<kj::byte>) {
+        // Because the AbortSignal is communicating over RPC, if the reason is
+        // an error, the stace trace will not be available if enhanced error
+        // serialization is enabled.
         jsg::Deserializer des(js, v8Serialized);
         return kj::some(des.readValue(js));
       }

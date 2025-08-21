@@ -163,14 +163,11 @@ void serializeJsValue(jsg::Lock& js,
     jsg::JsValue value,
     RpcSerializerExternalHandler& externalHandler,
     Func makeBuilder) {
-  bool treatErrorsAsHostObjects = workerd::util::Autogate::isEnabled(
-      workerd::util::AutogateKey::ENHANCED_TUNNELED_EXCEPTION_SERIALIZATION);
   jsg::Serializer serializer(js,
       jsg::Serializer::Options{
         .version = 15,
         .omitHeader = false,
         .treatClassInstancesAsPlainObjects = false,
-        .treatErrorsAsHostObjects = treatErrorsAsHostObjects,
         .externalHandler = externalHandler,
       });
   serializer.write(js, value);
@@ -216,6 +213,7 @@ DeserializeResult deserializeJsValue(
       jsg::Deserializer::Options{
         .version = 15,
         .readHeader = true,
+        .preserveStackInErrors = false,  // This is the default but let's make it explicit.
         .externalHandler = externalHandler,
       });
 

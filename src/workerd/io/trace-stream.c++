@@ -466,7 +466,10 @@ jsg::JsValue ToJs(jsg::Lock& js, const tracing::DiagnosticChannelEvent& dce, Str
   jsg::Serializer::Released released{
     .data = kj::heapArray<kj::byte>(dce.message),
   };
-  jsg::Deserializer deser(js, released);
+  jsg::Deserializer deser(js, released,
+      jsg::Deserializer::Options{
+        .preserveStackInErrors = true,  // For backwards compatibility.
+      });
   obj.set(js, MESSAGE_STR, deser.readValue(js));
   return obj;
 }

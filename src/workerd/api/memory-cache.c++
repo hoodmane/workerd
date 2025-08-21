@@ -470,7 +470,10 @@ jsg::Promise<jsg::JsRef<jsg::JsValue>> MemoryCache::read(jsg::Lock& js,
     KJ_SWITCH_ONEOF(cacheUse.getWithFallback(key.value, readSpan)) {
       KJ_CASE_ONEOF(result, kj::Own<CacheValue>) {
         // Optimization: Don't even release the isolate lock if the value is already in cache.
-        jsg::Deserializer deserializer(js, result->bytes.asPtr());
+        jsg::Deserializer deserializer(js, result->bytes.asPtr(), kj::none, kj::none,
+            jsg::Deserializer::Options{
+              .preserveStackInErrors = true,  // For backwards compatibility.
+            });
         auto value = jsg::JsRef(js, deserializer.readValue(js));
 
         return js.resolvedPromise(kj::mv(value));
@@ -486,7 +489,10 @@ jsg::Promise<jsg::JsRef<jsg::JsValue>> MemoryCache::read(jsg::Lock& js,
               readSpan.setTag("fallback_cache_hit"_kjc, true);
               readSpan.setTag("entry_size"_kjc, static_cast<double>(serialized->bytes.size()));
 
-              jsg::Deserializer deserializer(js, serialized->bytes.asPtr());
+              jsg::Deserializer deserializer(js, serialized->bytes.asPtr(), kj::none, kj::none,
+                  jsg::Deserializer::Options{
+                    .preserveStackInErrors = true,  // For backwards compatibility.
+                  });
               return js.resolvedPromise(jsg::JsRef(js, deserializer.readValue(js)));
             }
             KJ_CASE_ONEOF(callback, SharedMemoryCache::Use::FallbackDoneCallback) {
@@ -549,7 +555,10 @@ jsg::Promise<jsg::JsRef<jsg::JsValue>> MemoryCache::read(jsg::Lock& js,
     KJ_UNREACHABLE;
   } else {
     KJ_IF_SOME(cacheValue, cacheUse.getWithoutFallback(key.value, readSpan)) {
-      jsg::Deserializer deserializer(js, cacheValue->bytes.asPtr());
+      jsg::Deserializer deserializer(js, cacheValue->bytes.asPtr(), kj::none, kj::none,
+          jsg::Deserializer::Options{
+            .preserveStackInErrors = true,  // For backwards compatibility.
+          });
       return js.resolvedPromise(jsg::JsRef(js, deserializer.readValue(js)));
     }
     readSpan.setTag("cache_hit"_kjc, false);

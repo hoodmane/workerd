@@ -1745,8 +1745,7 @@ export let domExceptionClone = {
   test() {
     const de1 = new DOMException('hello', 'NotAllowedError');
 
-    // custom own properties on the instance are not preserved...
-    de1.foo = 'ignored';
+    de1.foo = 'abc';
 
     const de2 = structuredClone(de1);
     assert.strictEqual(de1.name, de2.name);
@@ -1754,8 +1753,8 @@ export let domExceptionClone = {
     assert.strictEqual(de1.stack, de2.stack);
     assert.strictEqual(de1.code, de2.code);
     assert.notStrictEqual(de1, de2);
-    assert.notStrictEqual(de1.foo, de2.foo);
-    assert.strictEqual(de2.foo, undefined);
+    assert.strictEqual(de1.foo, de2.foo);
+    assert.strictEqual(de2.foo, 'abc');
   },
 };
 

@@ -122,7 +122,10 @@ void MessagePort::postMessage(jsg::Lock& js,
         "SharedArrayBuffer is unsupported with MessagePort");
 
     // Now, deserialize the message into a JsValue
-    jsg::Deserializer deserializer(js, released);
+    jsg::Deserializer deserializer(js, released,
+        jsg::Deserializer::Options{
+          .preserveStackInErrors = true,  // For backwards compatibility.
+        });
     auto clonedData = deserializer.readValue(js);
     o.deliver(js, clonedData);
   });

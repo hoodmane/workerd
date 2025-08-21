@@ -1050,6 +1050,9 @@ Worker::Isolate::Isolate(kj::Own<Api> apiParam,
     if (features.getNoTopLevelAwaitInRequire()) {
       lock->disableTopLevelAwait();
     }
+    if (features.getEnhancedErrorSerialization()) {
+      lock->setUsingEnhancedErrorSerialization();
+    }
 
     if (impl->inspector != kj::none || ::kj::_::Debug::shouldLog(::kj::LogSeverity::INFO)) {
       lock->setLoggerCallback([this](jsg::Lock& js, kj::StringPtr message) {

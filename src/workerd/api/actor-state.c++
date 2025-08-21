@@ -1152,6 +1152,8 @@ jsg::JsValue deserializeV8Value(
         options.version = 13;
         options.readHeader = false;
       }
+      // For backwards compatibility, we always preserve the stack trace in errors here.
+      options.preserveStackInErrors = true;
 
       jsg::Deserializer deserializer(js, buf, kj::none, kj::none, options);
 
