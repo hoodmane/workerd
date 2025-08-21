@@ -1880,9 +1880,7 @@ jsg::Promise<jsg::Ref<Response>> fetchImplNoOutputLock(jsg::Lock& js,
   KJ_ASSERT(!urlList.empty());
 
   auto& ioContext = IoContext::current();
-  auto traceSpan = ioContext.makeTraceSpan("fetch"_kjc);
   auto userSpan = ioContext.makeUserTraceSpan("fetch"_kjc);
-  TraceContext traceContext(kj::mv(traceSpan), kj::mv(userSpan));
 
   auto signal = jsRequest->getSignal();
   KJ_IF_SOME(s, signal) {
@@ -1895,11 +1893,11 @@ jsg::Promise<jsg::Ref<Response>> fetchImplNoOutputLock(jsg::Lock& js,
   // TODO(cleanup): Don't convert to HttpClient. Use the HttpService interface instead. This
   //   requires a significant rewrite of the code below. It'll probably get simpler, though?
   kj::Own<kj::HttpClient> client =
-      asHttpClient(fetcher->getClient(ioContext, jsRequest->serializeCfBlobJson(js), traceContext));
+      asHttpClient(fetcher->getClient(ioContext, jsRequest->serializeCfBlobJson(js)));
 
-  traceContext.userSpan.setTag("network.protocol.name"_kjc, kj::str("http"));
-  traceContext.userSpan.setTag("network.protocol.version"_kjc, kj::str("HTTP/1.1"));
-  traceContext.userSpan.setTag("http.request.method"_kjc, kj::str(jsRequest->getMethodEnum()));
+  userSpan.setTag("network.protocol.name"_kjc, kj::str("http"));
+  userSpan.setTag("network.protocol.version"_kjc, kj::str("HTTP/1.1"));
+  userSpan.setTag("http.request.method"_kjc, kj::str(jsRequest->getMethodEnum()));
 
   kj::HttpHeaders headers(ioContext.getHeaderTable());
   jsRequest->shallowCopyHeadersTo(headers);
@@ -1927,15 +1925,15 @@ jsg::Promise<jsg::Ref<Response>> fetchImplNoOutputLock(jsg::Lock& js,
   }
 
   KJ_IF_SOME(userAgent, headers.get(headerIds.userAgent)) {
-    traceContext.userSpan.setTag("user_agent.original"_kjc, kj::str(userAgent));
+    userSpan.setTag("user_agent.original"_kjc, kj::str(userAgent));
   }
 
   KJ_IF_SOME(contentType, headers.get(headerIds.contentType)) {
-    traceContext.userSpan.setTag("http.request.header.content-type"_kjc, kj::str(contentType));
+    userSpan.setTag("http.request.header.content-type"_kjc, kj::str(contentType));
   }
 
   KJ_IF_SOME(accept, headers.get(headerIds.accept)) {
-    traceContext.userSpan.setTag("http.request.header.accept-encoding"_kjc, kj::str(accept));
+    userSpan.setTag("http.request.header.accept-encoding"_kjc, kj::str(accept));
   }
 
 
@@ -1945,15 +1943,15 @@ jsg::Promise<jsg::Ref<Response>> fetchImplNoOutputLock(jsg::Lock& js,
   // isn't naive and will omit things like the fragment and user info. However, I'm not sure if
   // the JS URL class even allows that.
   kj::String clientUrlStr = clientUrl.toString(kj::Url::HTTP_PROXY_REQUEST);
-  traceContext.userSpan.setTag("url.full"_kjc, kj::str(clientUrlStr));
-  traceContext.userSpan.setTag("url.scheme"_kjc, kj::str(clientUrl.scheme));
-  traceContext.userSpan.setTag("server.address"_kjc, kj::str(clientUrl.host));
+  userSpan.setTag("url.full"_kjc, kj::str(clientUrlStr));
+  userSpan.setTag("url.scheme"_kjc, kj::str(clientUrl.scheme));
+  userSpan.setTag("server.address"_kjc, kj::str(clientUrl.host));
 
   kj::String path;
   for (auto& segment: clientUrl.path) {
     path = kj::str(path, "/", segment);
   }
-  traceContext.userSpan.setTag("url.path"_kjc, kj::str(path));
+  userSpan.setTag("url.path"_kjc, kj::str(path));
 
   kj::String query;
   bool first = true;
@@ -1962,7 +1960,7 @@ jsg::Promise<jsg::Ref<Response>> fetchImplNoOutputLock(jsg::Lock& js,
         uriEncodeControlChars(segment.value.asBytes()));
     first = false;
   }
-  traceContext.userSpan.setTag("url.query"_kjc, kj::str(query));
+  userSpan.setTag("url.query"_kjc, kj::str(query));
 
   kj::String url =
       uriEncodeControlChars(urlList.back().toString(kj::Url::HTTP_PROXY_REQUEST).asBytes());
@@ -2013,7 +2011,7 @@ jsg::Promise<jsg::Ref<Response>> fetchImplNoOutputLock(jsg::Lock& js,
       // https://github.com/whatwg/fetch/issues/589
       auto maybeLength = jsBody->tryGetLength(StreamEncoding::IDENTITY);
       KJ_IF_SOME(length, maybeLength) {
-        traceContext.userSpan.setTag("http.request.body.size"_kjc, double(length));
+        userSpan.setTag("http.request.body.size"_kjc, double(length));
       }
 
       if (maybeLength.orDefault(1) == 0 &&
@@ -2071,12 +2069,12 @@ jsg::Promise<jsg::Ref<Response>> fetchImplNoOutputLock(jsg::Lock& js,
       return kj::mv(exception);
     }),
         [fetcher = kj::mv(fetcher), jsRequest = kj::mv(jsRequest), urlList = kj::mv(urlList),
-            client = kj::mv(client), traceContext = kj::mv(traceContext)](jsg::Lock& js,
+            client = kj::mv(client), userSpan = kj::mv(userSpan)](jsg::Lock& js,
             kj::HttpClient::Response&& response) mutable -> jsg::Promise<jsg::Ref<Response>> {
       response.body = response.body.attach(kj::mv(client));
-      traceContext.userSpan.setTag("http.response.status_code"_kjc, double(response.statusCode));
+      userSpan.setTag("http.response.status_code"_kjc, double(response.statusCode));
       KJ_IF_SOME(length, response.body->tryGetLength()) {
-        traceContext.userSpan.setTag("http.response.body.size"_kjc, double(length));
+        userSpan.setTag("http.response.body.size"_kjc, double(length));
       }
       return handleHttpResponse(
           js, kj::mv(fetcher), kj::mv(jsRequest), kj::mv(urlList), kj::mv(response));
@@ -2684,6 +2682,22 @@ kj::Own<WorkerInterface> Fetcher::getClient(
   KJ_SWITCH_ONEOF(channelOrClientFactory) {
     KJ_CASE_ONEOF(channel, uint) {
       return ioContext.getSubrequestChannel(channel, isInHouse, kj::mv(cfStr), traceContext);
+    }
+    KJ_CASE_ONEOF(outgoingFactory, IoOwn<OutgoingFactory>) {
+      return outgoingFactory->newSingleUseClient(kj::mv(cfStr));
+    }
+    KJ_CASE_ONEOF(outgoingFactory, kj::Own<CrossContextOutgoingFactory>) {
+      return outgoingFactory->newSingleUseClient(ioContext, kj::mv(cfStr));
+    }
+  }
+  KJ_UNREACHABLE;
+}
+
+kj::Own<WorkerInterface> Fetcher::getClient(
+    IoContext& ioContext, kj::Maybe<kj::String> cfStr) {
+  KJ_SWITCH_ONEOF(channelOrClientFactory) {
+    KJ_CASE_ONEOF(channel, uint) {
+      return ioContext.getSubrequestChannel(channel, isInHouse, kj::mv(cfStr));
     }
     KJ_CASE_ONEOF(outgoingFactory, IoOwn<OutgoingFactory>) {
       return outgoingFactory->newSingleUseClient(kj::mv(cfStr));

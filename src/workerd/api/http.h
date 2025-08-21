@@ -508,6 +508,10 @@ public:
 
   // Returns an `WorkerInterface` that is only valid for the lifetime of the current
   // `IoContext`.
+  kj::Own<WorkerInterface> getClient(IoContext& ioContext, kj::Maybe<kj::String> cfStr);
+
+  // Returns an `WorkerInterface` that is only valid for the lifetime of the current
+  // `IoContext`.
   kj::Own<WorkerInterface> getClient(
       IoContext& ioContext,
       kj::Maybe<kj::String> cfStr,

@@ -915,6 +915,19 @@ kj::Own<WorkerInterface> IoContext::getSubrequestChannel(
       });
 }
 
+kj::Own<WorkerInterface> IoContext::getSubrequestChannel(
+    uint channel, bool isInHouse, kj::Maybe<kj::String> cfBlobJson) {
+  return getSubrequest(
+      [&](TraceContext& tracing, IoChannelFactory& channelFactory) {
+    return getSubrequestChannelImpl(
+        channel, isInHouse, kj::mv(cfBlobJson), tracing, channelFactory);
+  },
+      SubrequestOptions{
+        .inHouse = isInHouse,
+        .wrapMetrics = !isInHouse,
+      });
+}
+
 kj::Own<WorkerInterface> IoContext::getSubrequestChannelWithSpans(uint channel,
     bool isInHouse,
     kj::Maybe<kj::String> cfBlobJson,
@@ -1379,8 +1392,8 @@ jsg::Promise<IoOwn<kj::AsyncInputStream>> IoContext::makeCachePutStream(
 void IoContext::writeLogfwdr(
     uint channel, kj::FunctionParam<void(capnp::AnyPointer::Builder)> buildMessage) {
   addWaitUntil(getIoChannelFactory()
-                   .writeLogfwdr(channel, kj::mv(buildMessage))
-                   .attach(registerPendingEvent()));
+          .writeLogfwdr(channel, kj::mv(buildMessage))
+          .attach(registerPendingEvent()));
 }
 
 void IoContext::requireCurrentOrThrowJs() {
