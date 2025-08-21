@@ -1881,6 +1881,7 @@ jsg::Promise<jsg::Ref<Response>> fetchImplNoOutputLock(jsg::Lock& js,
 
   auto& ioContext = IoContext::current();
   auto userSpan = ioContext.makeUserTraceSpan("fetch"_kjc);
+  auto traceSpan = ioContext.makeTraceSpan("fetch"_kjc);
 
   auto signal = jsRequest->getSignal();
   KJ_IF_SOME(s, signal) {
@@ -2069,7 +2070,7 @@ jsg::Promise<jsg::Ref<Response>> fetchImplNoOutputLock(jsg::Lock& js,
       return kj::mv(exception);
     }),
         [fetcher = kj::mv(fetcher), jsRequest = kj::mv(jsRequest), urlList = kj::mv(urlList),
-            client = kj::mv(client), userSpan = kj::mv(userSpan)](jsg::Lock& js,
+            client = kj::mv(client), userSpan = kj::mv(userSpan), traceSpan = kj::mv(traceSpan)](jsg::Lock& js,
             kj::HttpClient::Response&& response) mutable -> jsg::Promise<jsg::Ref<Response>> {
       response.body = response.body.attach(kj::mv(client));
       userSpan.setTag("http.response.status_code"_kjc, double(response.statusCode));
@@ -2666,22 +2667,6 @@ kj::Own<WorkerInterface> Fetcher::getClient(
     KJ_CASE_ONEOF(channel, uint) {
       return ioContext.getSubrequestChannel(
           channel, isInHouse, kj::mv(cfStr), kj::mv(operationName));
-    }
-    KJ_CASE_ONEOF(outgoingFactory, IoOwn<OutgoingFactory>) {
-      return outgoingFactory->newSingleUseClient(kj::mv(cfStr));
-    }
-    KJ_CASE_ONEOF(outgoingFactory, kj::Own<CrossContextOutgoingFactory>) {
-      return outgoingFactory->newSingleUseClient(ioContext, kj::mv(cfStr));
-    }
-  }
-  KJ_UNREACHABLE;
-}
-
-kj::Own<WorkerInterface> Fetcher::getClient(
-    IoContext& ioContext, kj::Maybe<kj::String> cfStr, TraceContext& traceContext) {
-  KJ_SWITCH_ONEOF(channelOrClientFactory) {
-    KJ_CASE_ONEOF(channel, uint) {
-      return ioContext.getSubrequestChannel(channel, isInHouse, kj::mv(cfStr), traceContext);
     }
     KJ_CASE_ONEOF(outgoingFactory, IoOwn<OutgoingFactory>) {
       return outgoingFactory->newSingleUseClient(kj::mv(cfStr));
