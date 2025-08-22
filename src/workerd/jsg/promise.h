@@ -285,6 +285,21 @@ class Promise {
     return kj::mv(promise);
   }
 
+  template <typename... Attachments>
+  Promise<T> attach(Attachments&&... attachments) KJ_WARN_UNUSED_RESULT {
+    auto result = Promise<T>(nullptr);
+    result.v8Promise = kj::mv(v8Promise);
+    result.markedAsHandled = markedAsHandled;
+
+    KJ_IF_SOME(thisAttachments, this->attachments) {
+      result.attachments = kj::mv(thisAttachments).attach(kj::fwd<Attachments>(attachments)...);
+    } else {
+      result.attachments = kj::heap(kj::tuple(kj::fwd<Attachments>(attachments)...));
+    }
+
+    return result;
+  }
+
   v8::Local<v8::Promise> consumeHandle(Lock& js) {
     auto result = getInner(js);
     v8Promise = kj::none;
@@ -377,6 +392,7 @@ class Promise {
  private:
   kj::Maybe<V8Ref<v8::Promise>> v8Promise;
   bool markedAsHandled = false;
+  kj::Maybe<kj::Own<void>> attachments;
 
   v8::Local<v8::Promise> getInner(Lock& js) {
     return KJ_REQUIRE_NONNULL(v8Promise, "jsg::Promise can only be used once").getHandle(js);

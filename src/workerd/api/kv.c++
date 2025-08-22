@@ -233,7 +233,8 @@ kj::OneOf<jsg::Promise<KvNamespace::GetResult>, jsg::Promise<jsg::JsRef<jsg::JsM
       TraceContext traceContext(kj::mv(traceSpan), kj::mv(userSpan));
       traceContext.userSpan.setTag("db.system"_kjc, kj::str("cloudflare-kv"_kjc));
       traceContext.userSpan.setTag("cloudflare.kv.operation.name"_kjc, kj::str("get_bulk"_kjc));
-      return getBulk(js, context, traceContext, kj::mv(arr), kj::mv(options), false);
+      return getBulk(js, context, traceContext, kj::mv(arr), kj::mv(options), false)
+          .attach(kj::mv(traceContext));
     }
     KJ_CASE_ONEOF(str, kj::String) {
       auto traceSpan = context.makeTraceSpan("kv_get"_kjc);
@@ -241,7 +242,8 @@ kj::OneOf<jsg::Promise<KvNamespace::GetResult>, jsg::Promise<jsg::JsRef<jsg::JsM
       TraceContext traceContext(kj::mv(traceSpan), kj::mv(userSpan));
       traceContext.userSpan.setTag("db.system"_kjc, kj::str("cloudflare-kv"_kjc));
       traceContext.userSpan.setTag("cloudflare.kv.operation.name"_kjc, kj::str("get"_kjc));
-      return getSingle(js, context, traceContext, kj::mv(str), kj::mv(options));
+      return getSingle(js, context, traceContext, kj::mv(str), kj::mv(options))
+          .attach(kj::mv(traceContext));
     }
   }
   KJ_UNREACHABLE;
